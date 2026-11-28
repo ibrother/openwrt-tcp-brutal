@@ -1,0 +1,21 @@
+#!/bin/sh /etc/rc.common
+
+START=95
+STOP=10
+USE_PROCD=1
+
+start_service() {
+	/usr/libexec/tcp-brutal-sync sync
+}
+
+reload_service() {
+	/usr/libexec/tcp-brutal-sync sync
+}
+
+stop_service() {
+	/usr/libexec/tcp-brutal-sync flush
+}
+
+service_triggers() {
+	procd_add_reload_trigger "tcp_brutal"
+}

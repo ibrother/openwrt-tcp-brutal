@@ -1,0 +1,17 @@
+{
+	"luci-app-tcp-brutal": {
+		"description": "Grant access to TCP Brutal configuration and runtime status",
+		"read": {
+			"ubus": {
+				"luci.tcp_brutal": [ "status" ]
+			},
+			"uci": [ "tcp_brutal" ]
+		},
+		"write": {
+			"ubus": {
+				"luci.tcp_brutal": [ "reload", "delete_rule" ]
+			},
+			"uci": [ "tcp_brutal" ]
+		}
+	}
+}

@@ -196,6 +196,14 @@ jobs:
       - name: Configure feed and compile packages
         run: |
           set -euo pipefail
+          for req in \
+            luci-app-tcp-brutal/root/etc/init.d/tcp-brutal \
+            luci-app-tcp-brutal/root/etc/hotplug.d/iface/99-tcp-brutal \
+            luci-app-tcp-brutal/root/usr/share/luci/menu.d/luci-app-tcp-brutal.json \
+            luci-app-tcp-brutal/root/usr/share/rpcd/acl.d/luci-app-tcp-brutal.json; do
+            test -f "${GITHUB_WORKSPACE}/${req}" || { echo "::error::Missing required file: ${req}"; exit 1; }
+          done
+
           SDK_DIR="${{ steps.sdk.outputs.sdk_dir }}"
           cd "$SDK_DIR"
 

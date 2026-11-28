@@ -1,0 +1,9 @@
+#!/bin/sh
+
+[ "$INTERFACE" = "loopback" ] && exit 0
+
+case "$ACTION" in
+	ifup|ifupdate)
+		/etc/init.d/tcp-brutal enabled && /usr/libexec/tcp-brutal-sync sync
+		;;
+esac

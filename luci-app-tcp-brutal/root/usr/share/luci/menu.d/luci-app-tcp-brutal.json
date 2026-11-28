@@ -1,0 +1,14 @@
+{
+	"admin/network/tcp-brutal": {
+		"title": "TCP Brutal",
+		"order": 65,
+		"action": {
+			"type": "view",
+			"path": "tcp-brutal/rules"
+		},
+		"depends": {
+			"acl": [ "luci-app-tcp-brutal" ],
+			"uci": { "tcp_brutal": true }
+		}
+	}
+}
