@@ -77,7 +77,7 @@ export function normalize_prefix(raw) {
 		plen,
 		cidr: `${addr}/${plen}`,
 	};
-}
+};
 
 export function module_status() {
 	const rules_available = !!access(RULES_PATH);
@@ -89,7 +89,7 @@ export function module_status() {
 		loaded,
 		rules_available,
 	};
-}
+};
 
 export function read_kernel_rules() {
 	const content = readfile(RULES_PATH);
@@ -128,7 +128,7 @@ export function read_kernel_rules() {
 	}
 
 	return rules;
-}
+};
 
 export function list_proto_routes() {
 	const routes = {};
@@ -156,7 +156,7 @@ export function list_proto_routes() {
 	}
 
 	return routes;
-}
+};
 
 function write_rules_cmd(cmd) {
 	const fd = open(RULES_PATH, 'w');
@@ -244,7 +244,7 @@ export function route_add(norm, lock) {
 		gateway: lk.gateway,
 		oif: lk.oif,
 	};
-}
+};
 
 export function route_del(norm) {
 	const payload = {
@@ -256,7 +256,7 @@ export function route_del(norm) {
 		payload.dst = norm.cidr;
 
 	rtnl.request(RTM_DELROUTE, NLM_F_ACK, payload);
-}
+};
 
 export function route_flush() {
 	const routes = list_proto_routes();
@@ -265,7 +265,7 @@ export function route_flush() {
 		if (norm)
 			route_del(norm);
 	}
-}
+};
 
 function parse_gain_tenths(raw) {
 	if (raw == null || trim(`${raw}`) == '')
@@ -317,7 +317,7 @@ export function add_rule(opts) {
 		gateway: rt.gateway || null,
 		oif: rt.oif || null,
 	};
-}
+};
 
 export function del_rule(dst) {
 	const norm = normalize_prefix(dst);
@@ -327,7 +327,7 @@ export function del_rule(dst) {
 	const wr = write_rules_cmd(`del ${norm.cidr}`);
 	route_del(norm);
 	return wr;
-}
+};
 
 function save_state(state) {
 	writefile(STATE_PATH, sprintf('%J\n', state));
@@ -351,7 +351,7 @@ export function flush_all() {
 	route_flush();
 	unlink(STATE_PATH);
 	return wr;
-}
+};
 
 function read_uci_config() {
 	const ctx = cursor();
@@ -448,7 +448,7 @@ export function sync_uci() {
 
 	save_state({ global_error: null, route_errors });
 	return { ok: true, enabled: true, errors: route_errors };
-}
+};
 
 export function get_status() {
 	const mod = module_status();
@@ -514,4 +514,4 @@ export function get_status() {
 			total_sent,
 		},
 	};
-}
+};
