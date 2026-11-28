@@ -1,0 +1,28 @@
+'use strict';
+
+import * as manager from 'tcp_brutal.manager';
+
+const methods = {
+	status: {
+		call: function() {
+			return manager.get_status();
+		}
+	},
+
+	reload: {
+		call: function() {
+			return manager.sync_uci();
+		}
+	},
+
+	delete_rule: {
+		args: { dst: 'string' },
+		call: function(req) {
+			if (!req.args || !req.args.dst)
+				return { ok: false, error: 'missing dst' };
+			return manager.del_rule(req.args.dst);
+		}
+	}
+};
+
+return { 'luci.tcp_brutal': methods };

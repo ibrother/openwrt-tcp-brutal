@@ -4,6 +4,7 @@ OpenWrt / ImmortalWrt feed 与预编译 APK 软件源，为 [HyNetworks/tcp-brut
 
 - **`kmod-tcp-brutal`**：TCP Brutal 拥塞控制内核模块（`brutal.ko`，开机自动加载）
 - **`brutalctl`**：TCP Brutal 目标规则管理 CLI 工具（自动依赖 `kmod-tcp-brutal` 和 `ip`，支持 `ip-tiny` / `ip-full`）
+- **`luci-app-tcp-brutal`** & **`luci-i18n-tcp-brutal-zh-cn`**：LuCI Web 管理界面（`网络 -> TCP Brutal`），基于 OpenWrt 原生 `ucode` + `ucode-mod-rtnl` 直接读写内核规则与 Netlink 路由（**不依赖 `brutalctl` 与 `iproute2`**），支持 IPv4/IPv6 规则增删改查、UCI 持久化、开机/断网重连自动恢复、实时展示连接数（`members`）与发送流量（`sent`）及路由状态
 
 > **说明**：本仓库预编译源面向 **OpenWrt 25.12+** 与 **ImmortalWrt 25.12+** 正式版（使用 `apk` 包管理器）。如需旧版或其它目标平台，请参考下文“添加 Feed 自行编译”。
 
@@ -24,7 +25,7 @@ GitHub Actions 会自动跟踪 OpenWrt 与 ImmortalWrt 最新正式版 SDK 构�
 | **ImmortalWrt**（最新正式版） | `qualcommax/ipq60xx` | `aarch64_cortex-a53` | `https://ibrother.github.io/openwrt-tcp-brutal/immortalwrt/<版本>/targets/qualcommax/ipq60xx/packages/packages.adb` |
 | **ImmortalWrt**（最新正式版） | `mediatek/filogic` | `aarch64_cortex-a53` | `https://ibrother.github.io/openwrt-tcp-brutal/immortalwrt/<版本>/targets/mediatek/filogic/packages/packages.adb` |
 
-### 用户态工具源（`brutalctl`）
+### 用户态工具与 LuCI 源（`brutalctl` / `luci-app-tcp-brutal`）
 
 | 发行版 | CPU 架构 | 软件源 (`packages.adb`) |
 | :--- | :--- | :--- |
@@ -84,14 +85,21 @@ EOF
 
 ### 3. 更新索引并安装
 
-安装 `brutalctl`（会自动同时安装 `kmod-tcp-brutal` 以及满足 `ip` 依赖的 `ip-tiny`，若系统已装 `ip-full` 则自动复用，不会冲突）：
+安装 LuCI Web 界面（推荐，会自动安装 `kmod-tcp-brutal` 和 `ucode-mod-rtnl`，无需 `brutalctl` 或 `ip-tiny`/`ip-full`；安装后刷新 LuCI 页面即可在 **网络 -> TCP Brutal** 中管理规则）：
+
+```sh
+apk update
+apk add luci-app-tcp-brutal luci-i18n-tcp-brutal-zh-cn
+```
+
+如需命令行工具 `brutalctl`（会自动同时安装 `kmod-tcp-brutal` 以及满足 `ip` 依赖的 `ip-tiny`，若系统已装 `ip-full` 则自动复用，不会冲突）：
 
 ```sh
 apk update
 apk add brutalctl
 ```
 
-如果只需要内核模块（例如配合应用自身通过 `setsockopt` 启用 TCP Brutal，不需要 `brutalctl`）：
+如果只需要内核模块（例如配合应用自身通过 `setsockopt` 启用 TCP Brutal，不需要 Web 界面与 `brutalctl`）：
 
 ```sh
 apk update
@@ -145,13 +153,14 @@ make menuconfig
 
 - **内核模块**：`Kernel modules` -> `Network Support` -> `<*> kmod-tcp-brutal`（或 `<M>` 编译为独立包）
 - **CLI 工具**：`Network` -> `<*> brutalctl`（勾选后会自动选中 `kmod-tcp-brutal` 及 `ip-tiny` / `ip-full`）
+- **LuCI 界面**：`LuCI` -> `Applications` -> `<*> luci-app-tcp-brutal`（如需简体中文，在 `LuCI` -> `Translations` 中勾选 `zh_Hans`，会自动生成 `luci-i18n-tcp-brutal-zh-cn`）
 
 ### 3. 编译
 
 仅编译本 feed 中的软件包（推荐先编译工具链或使用 SDK）：
 
 ```sh
-make package/tcp-brutal/compile package/brutalctl/compile -j$(nproc) V=s
+make package/tcp-brutal/compile package/brutalctl/compile package/luci-app-tcp-brutal/compile -j$(nproc) V=s
 ```
 
 或编译完整固件：
@@ -162,7 +171,7 @@ make -j$(nproc)
 
 编译完成后，软件包位于：
 - 内核模块：`bin/targets/<target>/<subtarget>/packages/kmod-tcp-brutal-*.apk`
-- CLI 工具：`bin/packages/<arch>/tcp_brutal/brutalctl-*.apk`
+- 用户态与 LuCI 包：`bin/packages/<arch>/tcp_brutal/`（包含 `brutalctl-*.apk`、`luci-app-tcp-brutal-*.apk`、`luci-i18n-tcp-brutal-zh-cn-*.apk`）
 
 ---
 

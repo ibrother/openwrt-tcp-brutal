@@ -1,0 +1,21 @@
+#!/usr/bin/ucode
+'use strict';
+
+import * as manager from 'tcp_brutal.manager';
+
+const cmd = ARGV[0] || 'sync';
+
+if (cmd == 'sync') {
+	const res = manager.sync_uci();
+	if (!res.ok) {
+		warn(`tcp-brutal: ${res.error || 'sync failed'}\n`);
+		exit(1);
+	}
+} else if (cmd == 'flush') {
+	manager.flush_all();
+} else if (cmd == 'status') {
+	print(sprintf('%J\n', manager.get_status()));
+} else {
+	warn('usage: tcp-brutal-sync [sync|flush|status]\n');
+	exit(2);
+}

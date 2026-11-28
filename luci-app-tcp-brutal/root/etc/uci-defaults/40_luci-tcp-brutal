@@ -1,0 +1,13 @@
+#!/bin/sh
+
+uci -q batch <<-EOF >/dev/null
+	delete ucitrack.@tcp_brutal[-1]
+	add ucitrack tcp_brutal
+	set ucitrack.@tcp_brutal[-1].init=tcp-brutal
+	commit ucitrack
+EOF
+
+/etc/init.d/tcp-brutal enable
+/etc/init.d/tcp-brutal start 2>/dev/null || true
+
+exit 0

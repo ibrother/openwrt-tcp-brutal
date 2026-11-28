@@ -193,7 +193,7 @@ jobs:
           openssl ec -in "${SDK_DIR}/private-key.pem" -pubout -out "${SDK_DIR}/public-key.pem"
           chmod 644 "${SDK_DIR}/public-key.pem"
 
-      - name: Configure feed and compile tcp-brutal & brutalctl
+      - name: Configure feed and compile packages
         run: |
           set -euo pipefail
           SDK_DIR="${{ steps.sdk.outputs.sdk_dir }}"
@@ -202,7 +202,8 @@ jobs:
           cp feeds.conf.default feeds.conf
           echo "src-link tcp_brutal ${GITHUB_WORKSPACE}" >> feeds.conf
 
-          ./scripts/feeds update tcp_brutal
+          ./scripts/feeds update base luci tcp_brutal
+          ./scripts/feeds install lua luci-base
           ./scripts/feeds install -a -p tcp_brutal
 
           cat <<'EOF' > .config
@@ -210,13 +211,18 @@ jobs:
           CONFIG_ALL_KMODS=n
           CONFIG_ALL_NONSHARED=n
           CONFIG_SIGNED_PACKAGES=y
+          CONFIG_LUCI_CSSTIDY=n
+          CONFIG_LUCI_SRCDIET=n
+          CONFIG_LUCI_LANG_zh_Hans=y
           CONFIG_PACKAGE_kmod-tcp-brutal=m
           CONFIG_PACKAGE_brutalctl=m
+          CONFIG_PACKAGE_luci-app-tcp-brutal=m
+          CONFIG_PACKAGE_luci-i18n-tcp-brutal-zh-cn=m
           EOF
           make defconfig
 
-          make package/tcp-brutal/download package/brutalctl/download V=s
-          make package/tcp-brutal/compile package/brutalctl/compile -j"$(nproc)" V=s
+          make package/tcp-brutal/download package/brutalctl/download package/luci-app-tcp-brutal/download V=s
+          make package/tcp-brutal/compile package/brutalctl/compile package/luci-app-tcp-brutal/compile -j"$(nproc)" V=s
 
       - name: Assemble, sign, and verify APK repositories
         run: |
@@ -232,6 +238,7 @@ jobs:
 
           mapfile -t KMOD_APKS < <(find "$KMOD_SRC_DIR" -maxdepth 1 -type f -name 'kmod-tcp-brutal*.apk' | sort)
           mapfile -t CLI_APKS < <(find "$PKG_SRC_DIR" -maxdepth 1 -type f -name 'brutalctl*.apk' | sort)
+          mapfile -t LUCI_APKS < <(find "$PKG_SRC_DIR" -maxdepth 1 -type f \( -name 'luci-app-tcp-brutal*.apk' -o -name 'luci-i18n-tcp-brutal-zh-cn*.apk' \) | sort)
 
           if [ "${#KMOD_APKS[@]}" -lt 1 ]; then
             echo "::error::Expected kmod-tcp-brutal*.apk in ${KMOD_SRC_DIR}"
@@ -245,8 +252,14 @@ jobs:
             exit 1
           fi
 
-          if find "$KMOD_SRC_DIR" -maxdepth 1 -type f -name 'brutalctl*.apk' | grep -q .; then
-            echo "::error::brutalctl*.apk should be in ${PKG_SRC_DIR}, not in ${KMOD_SRC_DIR}"
+          if [ "${#LUCI_APKS[@]}" -lt 2 ]; then
+            echo "::error::Expected luci-app-tcp-brutal*.apk and luci-i18n-tcp-brutal-zh-cn*.apk in ${PKG_SRC_DIR}"
+            find "${SDK_DIR}/bin" -type f -name '*.apk' || true
+            exit 1
+          fi
+
+          if find "$KMOD_SRC_DIR" -maxdepth 1 -type f \( -name 'brutalctl*.apk' -o -name 'luci-*tcp-brutal*.apk' \) | grep -q .; then
+            echo "::error::Userspace/LuCI packages should be in ${PKG_SRC_DIR}, not in ${KMOD_SRC_DIR}"
             exit 1
           fi
 
@@ -255,7 +268,7 @@ jobs:
             cp -v "$apk_file" "$KMOD_OUT_DIR/"
           done
 
-          for apk_file in "${CLI_APKS[@]}"; do
+          for apk_file in "${CLI_APKS[@]}" "${LUCI_APKS[@]}"; do
             echo "Collected pkg: ${apk_file#${SDK_DIR}/}"
             cp -v "$apk_file" "$PKG_OUT_DIR/"
           done
@@ -294,14 +307,17 @@ jobs:
           echo "=== target packages.adb ==="
           echo "$KMOD_DUMP"
           echo "$KMOD_DUMP" | grep -qE 'name:[[:space:]]*kmod-tcp-brutal'
-          ! echo "$KMOD_DUMP" | grep -qE 'name:[[:space:]]*brutalctl'
+          ! echo "$KMOD_DUMP" | grep -qE 'name:[[:space:]]*(brutalctl|luci-app-tcp-brutal)'
 
           PKG_DUMP="$("$APK_BIN" adbdump "${PKG_OUT_DIR}/packages.adb")"
           echo "=== arch packages.adb ==="
           echo "$PKG_DUMP"
           echo "$PKG_DUMP" | grep -qE 'name:[[:space:]]*brutalctl'
+          echo "$PKG_DUMP" | grep -qE 'name:[[:space:]]*luci-app-tcp-brutal'
+          echo "$PKG_DUMP" | grep -qE 'name:[[:space:]]*luci-i18n-tcp-brutal-zh-cn'
           ! echo "$PKG_DUMP" | grep -qE 'name:[[:space:]]*kmod-tcp-brutal'
           echo "$PKG_DUMP" | grep -q 'kmod-tcp-brutal'
+          echo "$PKG_DUMP" | grep -q 'ucode-mod-rtnl'
           echo "$PKG_DUMP" | grep -qE '(^|[[:space:]])-[[:space:]]*ip($|[[:space:]])|depends:.*\bip\b'
 
       - name: Upload built repository artifact

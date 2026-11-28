@@ -168,7 +168,7 @@ def render_html(
 <body>
   <h1>openwrt-tcp-brutal APK Repository</h1>
   <p class="meta">
-    Prebuilt <code>kmod-tcp-brutal</code> and <code>brutalctl</code> packages for OpenWrt &amp; ImmortalWrt (APK).
+    Prebuilt <code>kmod-tcp-brutal</code>, <code>brutalctl</code>, and <code>luci-app-tcp-brutal</code> packages for OpenWrt &amp; ImmortalWrt (APK).
     Source: <a href="{repo_url}">{html.escape(repo)}</a> | Updated: {updated_at}
   </p>
 
@@ -185,6 +185,9 @@ cat &lt;&lt;EOF &gt; /etc/apk/repositories.d/tcp-brutal.list
 {html.escape(pages_base)}/${{DISTRO}}/${{DISTRIB_RELEASE}}/packages/${{DISTRIB_ARCH}}/tcp_brutal/packages.adb
 EOF
 apk update
+# Install LuCI Web UI (with Chinese translation):
+apk add luci-app-tcp-brutal luci-i18n-tcp-brutal-zh-cn
+# Or install CLI tool:
 apk add brutalctl</code></pre>
 
   {"".join(sections)}

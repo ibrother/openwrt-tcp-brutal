@@ -1,0 +1,191 @@
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8"
+
+msgid "Acceleration Rules"
+msgstr ""
+
+msgid "Actions"
+msgstr ""
+
+msgid "Active"
+msgstr ""
+
+msgid "Active Connections (Members)"
+msgstr ""
+
+msgid "Active Rules"
+msgstr ""
+
+msgid "Add Rule"
+msgstr ""
+
+msgid "Allow App Override (nolock)"
+msgstr ""
+
+msgid "Allow applications that natively support TCP Brutal to override congestion control parameters on these connections."
+msgstr ""
+
+msgid "CWND Gain"
+msgstr ""
+
+msgid "Comment"
+msgstr ""
+
+msgid "Default (2.0x)"
+msgstr ""
+
+msgid "Delete"
+msgstr ""
+
+msgid "Deleted temporary rule: %s"
+msgstr ""
+
+msgid "Destination Prefix"
+msgstr ""
+
+msgid "Disabled"
+msgstr ""
+
+msgid "Do Not Manage Route (noroute)"
+msgstr ""
+
+msgid "Duplicate destination prefix: %s"
+msgstr ""
+
+msgid "Each rule maps a destination IP/CIDR prefix to a shared rate group. Updating a rule rate applies live without breaking existing connections."
+msgstr ""
+
+msgid "Enable"
+msgstr ""
+
+msgid "Enable Rule Management"
+msgstr ""
+
+msgid "Failed to delete rule."
+msgstr ""
+
+msgid "Failed to reapply TCP Brutal rules."
+msgstr ""
+
+msgid "Gain"
+msgstr ""
+
+msgid "Gain must be a number between 0.5 and 10.0."
+msgstr ""
+
+msgid "General Settings"
+msgstr ""
+
+msgid "Grant access to TCP Brutal configuration and runtime status"
+msgstr ""
+
+msgid "ID"
+msgstr ""
+
+msgid "IPv4 or IPv6 address/CIDR (e.g. 203.0.113.5/32, 198.51.100.0/24, 2001:db8::/32). Host addresses without a mask default to /32 or /128."
+msgstr ""
+
+msgid "Import"
+msgstr ""
+
+msgid "Imported rule %s into persistent configuration."
+msgstr ""
+
+msgid "Inactive"
+msgstr ""
+
+msgid "Invalid IPv4/IPv6 address or CIDR prefix."
+msgstr ""
+
+msgid "Kernel Module"
+msgstr ""
+
+msgid "Loaded"
+msgstr ""
+
+msgid "Lock"
+msgstr ""
+
+msgid "Manage persistent TCP Brutal destination rules and automatic congctl routes. All connections matching a destination prefix share the configured rate as one group."
+msgstr ""
+
+msgid "Members"
+msgstr ""
+
+msgid "No"
+msgstr ""
+
+msgid "No matching proto 233 route"
+msgstr ""
+
+msgid "None"
+msgstr ""
+
+msgid "Not loaded"
+msgstr ""
+
+msgid "Not yet applied (click Save & Apply)"
+msgstr ""
+
+msgid "Only install the kernel rule without adding a proto 233 congctl route (for custom policy routing setups)."
+msgstr ""
+
+msgid "Optional congestion window gain multiplier (e.g. 2.0 for 2.0x; leave empty for kernel default 2.0)."
+msgstr ""
+
+msgid "Optional note"
+msgstr ""
+
+msgid "Pending"
+msgstr ""
+
+msgid "Please ensure kmod-tcp-brutal is installed and loaded"
+msgstr ""
+
+msgid "Rate (Mbps)"
+msgstr ""
+
+msgid "Rate must be a positive number (Mbps)."
+msgstr ""
+
+msgid "Reapply Routes"
+msgstr ""
+
+msgid "Route"
+msgstr ""
+
+msgid "Route management disabled (noroute)"
+msgstr ""
+
+msgid "Runtime Status"
+msgstr ""
+
+msgid "Sent"
+msgstr ""
+
+msgid "TCP Brutal"
+msgstr ""
+
+msgid "TCP Brutal rules and routes have been reapplied."
+msgstr ""
+
+msgid "These rules exist in /proc/net/tcp_brutal/rules (e.g. added via brutalctl) but are not saved in UCI and will not survive a reboot or reload."
+msgstr ""
+
+msgid "Total Sent"
+msgstr ""
+
+msgid "Total shared sending rate in Mbps for all connections to this destination. Set to what the path can actually sustain."
+msgstr ""
+
+msgid "Unmanaged"
+msgstr ""
+
+msgid "Unmanaged Kernel Rules (Temporary)"
+msgstr ""
+
+msgid "When disabled, managed kernel rules and proto 233 routes are cleared while preserving saved configuration."
+msgstr ""
+
+msgid "Yes"
+msgstr ""

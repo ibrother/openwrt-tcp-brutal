@@ -1,0 +1,193 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh_Hans\n"
+
+msgid "Acceleration Rules"
+msgstr "加速规则"
+
+msgid "Actions"
+msgstr "操作"
+
+msgid "Active"
+msgstr "已生效"
+
+msgid "Active Connections (Members)"
+msgstr "活跃连接数 (Members)"
+
+msgid "Active Rules"
+msgstr "生效规则数"
+
+msgid "Add Rule"
+msgstr "添加规则"
+
+msgid "Allow App Override (nolock)"
+msgstr "允许应用覆盖参数 (nolock)"
+
+msgid "Allow applications that natively support TCP Brutal to override congestion control parameters on these connections."
+msgstr "允许原生支持 TCP Brutal 的应用程序自行通过 setsockopt 覆盖这些连接的拥塞控制参数。"
+
+msgid "CWND Gain"
+msgstr "拥塞窗口增益"
+
+msgid "Comment"
+msgstr "备注"
+
+msgid "Default (2.0x)"
+msgstr "默认 (2.0x)"
+
+msgid "Delete"
+msgstr "删除"
+
+msgid "Deleted temporary rule: %s"
+msgstr "已删除临时规则：%s"
+
+msgid "Destination Prefix"
+msgstr "目标前缀"
+
+msgid "Disabled"
+msgstr "已停用"
+
+msgid "Do Not Manage Route (noroute)"
+msgstr "不自动管理路由 (noroute)"
+
+msgid "Duplicate destination prefix: %s"
+msgstr "目标前缀重复：%s"
+
+msgid "Each rule maps a destination IP/CIDR prefix to a shared rate group. Updating a rule rate applies live without breaking existing connections."
+msgstr "每条规则将目标 IP/CIDR 前缀映射到同一个共享速率组。修改已有规则速率时实时生效，不会中断现有连接。"
+
+msgid "Enable"
+msgstr "启用"
+
+msgid "Enable Rule Management"
+msgstr "启用规则托管"
+
+msgid "Failed to delete rule."
+msgstr "删除规则失败。"
+
+msgid "Failed to reapply TCP Brutal rules."
+msgstr "重新应用 TCP Brutal 规则失败。"
+
+msgid "Gain"
+msgstr "增益"
+
+msgid "Gain must be a number between 0.5 and 10.0."
+msgstr "增益倍率必须为 0.5 到 10.0 之间的数字。"
+
+msgid "General Settings"
+msgstr "基本设置"
+
+msgid "Grant access to TCP Brutal configuration and runtime status"
+msgstr "授予 TCP Brutal 配置与运行态查询权限"
+
+msgid "ID"
+msgstr "ID"
+
+msgid "IPv4 or IPv6 address/CIDR (e.g. 203.0.113.5/32, 198.51.100.0/24, 2001:db8::/32). Host addresses without a mask default to /32 or /128."
+msgstr "IPv4 或 IPv6 地址/网段（如 203.0.113.5/32、198.51.100.0/24、2001:db8::/32）。不带掩码的单主机地址默认按 /32 或 /128 处理。"
+
+msgid "Import"
+msgstr "导入"
+
+msgid "Imported rule %s into persistent configuration."
+msgstr "已将规则 %s 导入持久化配置。"
+
+msgid "Inactive"
+msgstr "未生效"
+
+msgid "Invalid IPv4/IPv6 address or CIDR prefix."
+msgstr "无效的 IPv4/IPv6 地址或 CIDR 前缀。"
+
+msgid "Kernel Module"
+msgstr "内核模块"
+
+msgid "Loaded"
+msgstr "已加载"
+
+msgid "Lock"
+msgstr "锁定"
+
+msgid "Manage persistent TCP Brutal destination rules and automatic congctl routes. All connections matching a destination prefix share the configured rate as one group."
+msgstr "管理持久化 TCP Brutal 目标加速规则及自动 congctl 路由。匹配同一目标前缀的所有连接将作为一个速率组共享设定带宽。"
+
+msgid "Members"
+msgstr "连接数"
+
+msgid "No"
+msgstr "否"
+
+msgid "No matching proto 233 route"
+msgstr "未找到匹配的 proto 233 路由"
+
+msgid "None"
+msgstr "无"
+
+msgid "Not loaded"
+msgstr "未加载"
+
+msgid "Not yet applied (click Save & Apply)"
+msgstr "尚未应用（请点击保存并应用）"
+
+msgid "Only install the kernel rule without adding a proto 233 congctl route (for custom policy routing setups)."
+msgstr "仅写入内核规则，不自动添加 proto 233 路由（适用于自定义策略路由场景）。"
+
+msgid "Optional congestion window gain multiplier (e.g. 2.0 for 2.0x; leave empty for kernel default 2.0)."
+msgstr "可选拥塞窗口增益倍率（如 2.0 表示 2.0x；留空使用内核默认值 2.0）。"
+
+msgid "Optional note"
+msgstr "可选备注"
+
+msgid "Pending"
+msgstr "待生效"
+
+msgid "Please ensure kmod-tcp-brutal is installed and loaded"
+msgstr "请确认已安装并加载 kmod-tcp-brutal 内核模块"
+
+msgid "Rate (Mbps)"
+msgstr "速率 (Mbps)"
+
+msgid "Rate must be a positive number (Mbps)."
+msgstr "速率必须为正数（Mbps）。"
+
+msgid "Reapply Routes"
+msgstr "重新应用路由"
+
+msgid "Route"
+msgstr "路由状态"
+
+msgid "Route management disabled (noroute)"
+msgstr "已关闭自动路由管理 (noroute)"
+
+msgid "Runtime Status"
+msgstr "运行状态"
+
+msgid "Sent"
+msgstr "已发送"
+
+msgid "TCP Brutal"
+msgstr "TCP Brutal"
+
+msgid "TCP Brutal rules and routes have been reapplied."
+msgstr "已重新应用 TCP Brutal 规则与路由。"
+
+msgid "These rules exist in /proc/net/tcp_brutal/rules (e.g. added via brutalctl) but are not saved in UCI and will not survive a reboot or reload."
+msgstr "以下规则存在于 /proc/net/tcp_brutal/rules（例如通过 brutalctl 手动添加），但未保存在 UCI 配置中，重启或重载后会失效。"
+
+msgid "Total Sent"
+msgstr "累计发送流量"
+
+msgid "Total shared sending rate in Mbps for all connections to this destination. Set to what the path can actually sustain."
+msgstr "发往该目标的所有连接共享的总发送速率（Mbps）。请设置为链路实际可承载带宽，过高只会造成丢包。"
+
+msgid "Unmanaged"
+msgstr "不管理"
+
+msgid "Unmanaged Kernel Rules (Temporary)"
+msgstr "内核临时规则（未持久化）"
+
+msgid "When disabled, managed kernel rules and proto 233 routes are cleared while preserving saved configuration."
+msgstr "关闭后将清除已托管的内核规则与 proto 233 路由，但保留已保存的配置。"
+
+msgid "Yes"
+msgstr "是"
