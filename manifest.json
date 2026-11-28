@@ -1,66 +1,100 @@
 {
   "distros": {
     "immortalwrt": {
-      "25.12.2": [
-        {
-          "apks": [
-            "brutalctl-2.0.1-r1.apk",
-            "kmod-tcp-brutal-6.12.103.2.0.1-r1.apk"
-          ],
-          "packages_adb": "immortalwrt/25.12.2/targets/mediatek/filogic/packages.adb",
-          "rel_dir": "immortalwrt/25.12.2/targets/mediatek/filogic",
-          "target": "mediatek/filogic"
-        },
-        {
-          "apks": [
-            "brutalctl-2.0.1-r1.apk",
-            "kmod-tcp-brutal-6.12.103.2.0.1-r1.apk"
-          ],
-          "packages_adb": "immortalwrt/25.12.2/targets/qualcommax/ipq60xx/packages.adb",
-          "rel_dir": "immortalwrt/25.12.2/targets/qualcommax/ipq60xx",
-          "target": "qualcommax/ipq60xx"
-        },
-        {
-          "apks": [
-            "brutalctl-2.0.1-r1.apk",
-            "kmod-tcp-brutal-6.12.103.2.0.1-r1.apk"
-          ],
-          "packages_adb": "immortalwrt/25.12.2/targets/x86/64/packages.adb",
-          "rel_dir": "immortalwrt/25.12.2/targets/x86/64",
-          "target": "x86/64"
-        }
-      ]
+      "25.12.2": {
+        "packages": [
+          {
+            "apks": [
+              "brutalctl-2.0.1-r1.apk"
+            ],
+            "arch": "aarch64_cortex-a53",
+            "packages_adb": "immortalwrt/25.12.2/packages/aarch64_cortex-a53/tcp_brutal/packages.adb",
+            "rel_dir": "immortalwrt/25.12.2/packages/aarch64_cortex-a53/tcp_brutal"
+          },
+          {
+            "apks": [
+              "brutalctl-2.0.1-r1.apk"
+            ],
+            "arch": "x86_64",
+            "packages_adb": "immortalwrt/25.12.2/packages/x86_64/tcp_brutal/packages.adb",
+            "rel_dir": "immortalwrt/25.12.2/packages/x86_64/tcp_brutal"
+          }
+        ],
+        "targets": [
+          {
+            "apks": [
+              "kmod-tcp-brutal-6.12.103.2.0.1-r1.apk"
+            ],
+            "packages_adb": "immortalwrt/25.12.2/targets/mediatek/filogic/packages/packages.adb",
+            "rel_dir": "immortalwrt/25.12.2/targets/mediatek/filogic/packages",
+            "target": "mediatek/filogic"
+          },
+          {
+            "apks": [
+              "kmod-tcp-brutal-6.12.103.2.0.1-r1.apk"
+            ],
+            "packages_adb": "immortalwrt/25.12.2/targets/qualcommax/ipq60xx/packages/packages.adb",
+            "rel_dir": "immortalwrt/25.12.2/targets/qualcommax/ipq60xx/packages",
+            "target": "qualcommax/ipq60xx"
+          },
+          {
+            "apks": [
+              "kmod-tcp-brutal-6.12.103.2.0.1-r1.apk"
+            ],
+            "packages_adb": "immortalwrt/25.12.2/targets/x86/64/packages/packages.adb",
+            "rel_dir": "immortalwrt/25.12.2/targets/x86/64/packages",
+            "target": "x86/64"
+          }
+        ]
+      }
     },
     "openwrt": {
-      "25.12.6": [
-        {
-          "apks": [
-            "brutalctl-2.0.1-r1.apk",
-            "kmod-tcp-brutal-6.12.112.2.0.1-r1.apk"
-          ],
-          "packages_adb": "openwrt/25.12.6/targets/mediatek/filogic/packages.adb",
-          "rel_dir": "openwrt/25.12.6/targets/mediatek/filogic",
-          "target": "mediatek/filogic"
-        },
-        {
-          "apks": [
-            "brutalctl-2.0.1-r1.apk",
-            "kmod-tcp-brutal-6.12.112.2.0.1-r1.apk"
-          ],
-          "packages_adb": "openwrt/25.12.6/targets/qualcommax/ipq60xx/packages.adb",
-          "rel_dir": "openwrt/25.12.6/targets/qualcommax/ipq60xx",
-          "target": "qualcommax/ipq60xx"
-        },
-        {
-          "apks": [
-            "brutalctl-2.0.1-r1.apk",
-            "kmod-tcp-brutal-6.12.112.2.0.1-r1.apk"
-          ],
-          "packages_adb": "openwrt/25.12.6/targets/x86/64/packages.adb",
-          "rel_dir": "openwrt/25.12.6/targets/x86/64",
-          "target": "x86/64"
-        }
-      ]
+      "25.12.6": {
+        "packages": [
+          {
+            "apks": [
+              "brutalctl-2.0.1-r1.apk"
+            ],
+            "arch": "aarch64_cortex-a53",
+            "packages_adb": "openwrt/25.12.6/packages/aarch64_cortex-a53/tcp_brutal/packages.adb",
+            "rel_dir": "openwrt/25.12.6/packages/aarch64_cortex-a53/tcp_brutal"
+          },
+          {
+            "apks": [
+              "brutalctl-2.0.1-r1.apk"
+            ],
+            "arch": "x86_64",
+            "packages_adb": "openwrt/25.12.6/packages/x86_64/tcp_brutal/packages.adb",
+            "rel_dir": "openwrt/25.12.6/packages/x86_64/tcp_brutal"
+          }
+        ],
+        "targets": [
+          {
+            "apks": [
+              "kmod-tcp-brutal-6.12.112.2.0.1-r1.apk"
+            ],
+            "packages_adb": "openwrt/25.12.6/targets/mediatek/filogic/packages/packages.adb",
+            "rel_dir": "openwrt/25.12.6/targets/mediatek/filogic/packages",
+            "target": "mediatek/filogic"
+          },
+          {
+            "apks": [
+              "kmod-tcp-brutal-6.12.112.2.0.1-r1.apk"
+            ],
+            "packages_adb": "openwrt/25.12.6/targets/qualcommax/ipq60xx/packages/packages.adb",
+            "rel_dir": "openwrt/25.12.6/targets/qualcommax/ipq60xx/packages",
+            "target": "qualcommax/ipq60xx"
+          },
+          {
+            "apks": [
+              "kmod-tcp-brutal-6.12.112.2.0.1-r1.apk"
+            ],
+            "packages_adb": "openwrt/25.12.6/targets/x86/64/packages/packages.adb",
+            "rel_dir": "openwrt/25.12.6/targets/x86/64/packages",
+            "target": "x86/64"
+          }
+        ]
+      }
     }
   },
   "latest": {
