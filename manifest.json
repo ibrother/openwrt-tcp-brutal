@@ -6,8 +6,8 @@
           {
             "apks": [
               "brutalctl-2.0.1-r1.apk",
-              "luci-app-tcp-brutal-1.0.0-r1.apk",
-              "luci-i18n-tcp-brutal-zh-cn-26.332.37872~428f551.apk"
+              "luci-app-tcp-brutal-1.0.0-r2.apk",
+              "luci-i18n-tcp-brutal-zh-cn-26.332.38987~2959577.apk"
             ],
             "arch": "aarch64_cortex-a53",
             "packages_adb": "immortalwrt/25.12.2/packages/aarch64_cortex-a53/tcp_brutal/packages.adb",
@@ -16,8 +16,8 @@
           {
             "apks": [
               "brutalctl-2.0.1-r1.apk",
-              "luci-app-tcp-brutal-1.0.0-r1.apk",
-              "luci-i18n-tcp-brutal-zh-cn-26.332.37872~428f551.apk"
+              "luci-app-tcp-brutal-1.0.0-r2.apk",
+              "luci-i18n-tcp-brutal-zh-cn-26.332.38987~2959577.apk"
             ],
             "arch": "x86_64",
             "packages_adb": "immortalwrt/25.12.2/packages/x86_64/tcp_brutal/packages.adb",
@@ -58,8 +58,8 @@
           {
             "apks": [
               "brutalctl-2.0.1-r1.apk",
-              "luci-app-tcp-brutal-1.0.0-r1.apk",
-              "luci-i18n-tcp-brutal-zh-cn-26.332.37872~428f551.apk"
+              "luci-app-tcp-brutal-1.0.0-r2.apk",
+              "luci-i18n-tcp-brutal-zh-cn-26.332.38987~2959577.apk"
             ],
             "arch": "aarch64_cortex-a53",
             "packages_adb": "openwrt/25.12.6/packages/aarch64_cortex-a53/tcp_brutal/packages.adb",
@@ -68,8 +68,8 @@
           {
             "apks": [
               "brutalctl-2.0.1-r1.apk",
-              "luci-app-tcp-brutal-1.0.0-r1.apk",
-              "luci-i18n-tcp-brutal-zh-cn-26.332.37872~428f551.apk"
+              "luci-app-tcp-brutal-1.0.0-r2.apk",
+              "luci-i18n-tcp-brutal-zh-cn-26.332.38987~2959577.apk"
             ],
             "arch": "x86_64",
             "packages_adb": "openwrt/25.12.6/packages/x86_64/tcp_brutal/packages.adb",
