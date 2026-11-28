@@ -1,0 +1,8 @@
+{
+  "version": 2,
+  "architecture": "aarch64_cortex-a53",
+  "packages": {
+    "brutalctl": "2.0.1-r1",
+    "kmod-tcp-brutal": "6.12.112.2.0.1-r1"
+  }
+}

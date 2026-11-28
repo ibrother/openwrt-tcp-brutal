@@ -1,0 +1,8 @@
+{
+  "version": 2,
+  "architecture": "x86_64",
+  "packages": {
+    "brutalctl": "2.0.1-r1",
+    "kmod-tcp-brutal": "6.12.103.2.0.1-r1"
+  }
+}

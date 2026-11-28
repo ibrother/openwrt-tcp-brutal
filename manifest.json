@@ -1,0 +1,73 @@
+{
+  "distros": {
+    "immortalwrt": {
+      "25.12.2": [
+        {
+          "apks": [
+            "brutalctl-2.0.1-r1.apk",
+            "kmod-tcp-brutal-6.12.103.2.0.1-r1.apk"
+          ],
+          "packages_adb": "immortalwrt/25.12.2/targets/mediatek/filogic/packages.adb",
+          "rel_dir": "immortalwrt/25.12.2/targets/mediatek/filogic",
+          "target": "mediatek/filogic"
+        },
+        {
+          "apks": [
+            "brutalctl-2.0.1-r1.apk",
+            "kmod-tcp-brutal-6.12.103.2.0.1-r1.apk"
+          ],
+          "packages_adb": "immortalwrt/25.12.2/targets/qualcommax/ipq60xx/packages.adb",
+          "rel_dir": "immortalwrt/25.12.2/targets/qualcommax/ipq60xx",
+          "target": "qualcommax/ipq60xx"
+        },
+        {
+          "apks": [
+            "brutalctl-2.0.1-r1.apk",
+            "kmod-tcp-brutal-6.12.103.2.0.1-r1.apk"
+          ],
+          "packages_adb": "immortalwrt/25.12.2/targets/x86/64/packages.adb",
+          "rel_dir": "immortalwrt/25.12.2/targets/x86/64",
+          "target": "x86/64"
+        }
+      ]
+    },
+    "openwrt": {
+      "25.12.6": [
+        {
+          "apks": [
+            "brutalctl-2.0.1-r1.apk",
+            "kmod-tcp-brutal-6.12.112.2.0.1-r1.apk"
+          ],
+          "packages_adb": "openwrt/25.12.6/targets/mediatek/filogic/packages.adb",
+          "rel_dir": "openwrt/25.12.6/targets/mediatek/filogic",
+          "target": "mediatek/filogic"
+        },
+        {
+          "apks": [
+            "brutalctl-2.0.1-r1.apk",
+            "kmod-tcp-brutal-6.12.112.2.0.1-r1.apk"
+          ],
+          "packages_adb": "openwrt/25.12.6/targets/qualcommax/ipq60xx/packages.adb",
+          "rel_dir": "openwrt/25.12.6/targets/qualcommax/ipq60xx",
+          "target": "qualcommax/ipq60xx"
+        },
+        {
+          "apks": [
+            "brutalctl-2.0.1-r1.apk",
+            "kmod-tcp-brutal-6.12.112.2.0.1-r1.apk"
+          ],
+          "packages_adb": "openwrt/25.12.6/targets/x86/64/packages.adb",
+          "rel_dir": "openwrt/25.12.6/targets/x86/64",
+          "target": "x86/64"
+        }
+      ]
+    }
+  },
+  "latest": {
+    "immortalwrt": "25.12.2",
+    "openwrt": "25.12.6"
+  },
+  "pages_url": "https://ibrother.github.io/openwrt-tcp-brutal",
+  "public_key": "https://ibrother.github.io/openwrt-tcp-brutal/public-key.pem",
+  "repository": "ibrother/openwrt-tcp-brutal"
+}
