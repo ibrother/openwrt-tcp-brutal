@@ -215,60 +215,94 @@ jobs:
           EOF
           make defconfig
 
-          make package/tcp-brutal/download V=s
-          make package/tcp-brutal/compile -j"$(nproc)" V=s
+          make package/tcp-brutal/download package/brutalctl/download V=s
+          make package/tcp-brutal/compile package/brutalctl/compile -j"$(nproc)" V=s
 
-      - name: Assemble, sign, and verify APK repository
+      - name: Assemble, sign, and verify APK repositories
         run: |
           set -euo pipefail
           SDK_DIR="${{ steps.sdk.outputs.sdk_dir }}"
-          OUT_DIR="${GITHUB_WORKSPACE}/artifact/${DISTRO}/${RELEASE_VERSION}/targets/${TARGET}/${SUBTARGET}"
-          mkdir -p "$OUT_DIR"
+          ARCH_PACKAGES="$(grep -E '^CONFIG_TARGET_ARCH_PACKAGES=' "${SDK_DIR}/.config" | cut -d'"' -f2)"
+          KMOD_SRC_DIR="${SDK_DIR}/bin/targets/${TARGET}/${SUBTARGET}/packages"
+          PKG_SRC_DIR="${SDK_DIR}/bin/packages/${ARCH_PACKAGES}/tcp_brutal"
 
-          mapfile -t APKS < <(find "${SDK_DIR}/bin" -type f \( -name 'kmod-tcp-brutal*.apk' -o -name 'brutalctl*.apk' \) | sort)
-          if [ "${#APKS[@]}" -lt 2 ]; then
-            echo "::error::Expected at least 2 built .apk packages (kmod-tcp-brutal and brutalctl), found ${#APKS[@]}"
+          KMOD_OUT_DIR="${GITHUB_WORKSPACE}/artifact/${DISTRO}/${RELEASE_VERSION}/targets/${TARGET}/${SUBTARGET}/packages"
+          PKG_OUT_DIR="${GITHUB_WORKSPACE}/artifact/${DISTRO}/${RELEASE_VERSION}/packages/${ARCH_PACKAGES}/tcp_brutal"
+          mkdir -p "$KMOD_OUT_DIR" "$PKG_OUT_DIR"
+
+          mapfile -t KMOD_APKS < <(find "$KMOD_SRC_DIR" -maxdepth 1 -type f -name 'kmod-tcp-brutal*.apk' | sort)
+          mapfile -t CLI_APKS < <(find "$PKG_SRC_DIR" -maxdepth 1 -type f -name 'brutalctl*.apk' | sort)
+
+          if [ "${#KMOD_APKS[@]}" -lt 1 ]; then
+            echo "::error::Expected kmod-tcp-brutal*.apk in ${KMOD_SRC_DIR}"
             find "${SDK_DIR}/bin" -type f -name '*.apk' || true
             exit 1
           fi
 
-          for apk_file in "${APKS[@]}"; do
-            echo "Collected: $(basename "$apk_file")"
-            cp -v "$apk_file" "$OUT_DIR/"
+          if [ "${#CLI_APKS[@]}" -lt 1 ]; then
+            echo "::error::Expected brutalctl*.apk in ${PKG_SRC_DIR}"
+            find "${SDK_DIR}/bin" -type f -name '*.apk' || true
+            exit 1
+          fi
+
+          if find "$KMOD_SRC_DIR" -maxdepth 1 -type f -name 'brutalctl*.apk' | grep -q .; then
+            echo "::error::brutalctl*.apk should be in ${PKG_SRC_DIR}, not in ${KMOD_SRC_DIR}"
+            exit 1
+          fi
+
+          for apk_file in "${KMOD_APKS[@]}"; do
+            echo "Collected kmod: ${apk_file#${SDK_DIR}/}"
+            cp -v "$apk_file" "$KMOD_OUT_DIR/"
+          done
+
+          for apk_file in "${CLI_APKS[@]}"; do
+            echo "Collected pkg: ${apk_file#${SDK_DIR}/}"
+            cp -v "$apk_file" "$PKG_OUT_DIR/"
           done
 
           APK_BIN="${SDK_DIR}/staging_dir/host/bin/apk"
-          ARCH_PACKAGES="$(grep -E '^CONFIG_TARGET_ARCH_PACKAGES=' "${SDK_DIR}/.config" | cut -d'"' -f2)"
+          VERIFY_KEYS="$(mktemp -d)"
+          cp "${SDK_DIR}/public-key.pem" "${VERIFY_KEYS}/openwrt-tcp-brutal.pem"
 
-          (
-            cd "$OUT_DIR"
-            "$APK_BIN" mkndx \
-              --root "$SDK_DIR" \
-              --keys-dir "$SDK_DIR" \
-              --allow-untrusted \
-              --sign "${SDK_DIR}/private-key.pem" \
-              --output packages.adb \
-              *.apk
+          sign_and_verify() {
+            local dir="$1"
+            (
+              cd "$dir"
+              "$APK_BIN" mkndx \
+                --root "$SDK_DIR" \
+                --keys-dir "$SDK_DIR" \
+                --allow-untrusted \
+                --sign "${SDK_DIR}/private-key.pem" \
+                --output packages.adb \
+                *.apk
 
-            if [ -x "${SDK_DIR}/scripts/make-index-json.py" ] && [ -n "$ARCH_PACKAGES" ]; then
-              "$APK_BIN" adbdump --format json packages.adb \
-                | "${SDK_DIR}/scripts/make-index-json.py" -f apk -a "$ARCH_PACKAGES" - > index.json
-            fi
+              if [ -x "${SDK_DIR}/scripts/make-index-json.py" ] && [ -n "$ARCH_PACKAGES" ]; then
+                "$APK_BIN" adbdump --format json packages.adb \
+                  | "${SDK_DIR}/scripts/make-index-json.py" -f apk -a "$ARCH_PACKAGES" - > index.json
+              fi
 
-            # Verify signature using ONLY the derived public key
-            VERIFY_KEYS="$(mktemp -d)"
-            cp "${SDK_DIR}/public-key.pem" "${VERIFY_KEYS}/openwrt-tcp-brutal.pem"
-            "$APK_BIN" --keys-dir "$VERIFY_KEYS" verify packages.adb
-            rm -rf "$VERIFY_KEYS"
+              "$APK_BIN" --keys-dir "$VERIFY_KEYS" verify packages.adb
+            )
+          }
 
-            # Verify expected packages & dependencies are recorded in packages.adb
-            DUMP="$("$APK_BIN" adbdump packages.adb)"
-            echo "$DUMP"
-            echo "$DUMP" | grep -q 'name: kmod-tcp-brutal'
-            echo "$DUMP" | grep -q 'name: brutalctl'
-            echo "$DUMP" | grep -q 'kmod-tcp-brutal'
-            echo "$DUMP" | grep -qE '(^|[[:space:]])-[[:space:]]*ip($|[[:space:]])|depends:.*\bip\b'
-          )
+          sign_and_verify "$KMOD_OUT_DIR"
+          sign_and_verify "$PKG_OUT_DIR"
+          rm -rf "$VERIFY_KEYS"
+
+          # Verify expected packages & dependencies in each repository
+          KMOD_DUMP="$("$APK_BIN" adbdump "${KMOD_OUT_DIR}/packages.adb")"
+          echo "=== target packages.adb ==="
+          echo "$KMOD_DUMP"
+          echo "$KMOD_DUMP" | grep -qE 'name:[[:space:]]*kmod-tcp-brutal'
+          ! echo "$KMOD_DUMP" | grep -qE 'name:[[:space:]]*brutalctl'
+
+          PKG_DUMP="$("$APK_BIN" adbdump "${PKG_OUT_DIR}/packages.adb")"
+          echo "=== arch packages.adb ==="
+          echo "$PKG_DUMP"
+          echo "$PKG_DUMP" | grep -qE 'name:[[:space:]]*brutalctl'
+          ! echo "$PKG_DUMP" | grep -qE 'name:[[:space:]]*kmod-tcp-brutal'
+          echo "$PKG_DUMP" | grep -q 'kmod-tcp-brutal'
+          echo "$PKG_DUMP" | grep -qE '(^|[[:space:]])-[[:space:]]*ip($|[[:space:]])|depends:.*\bip\b'
 
       - name: Upload built repository artifact
         uses: actions/upload-artifact@v4
@@ -293,7 +327,7 @@ jobs:
         with:
           path: artifacts
           pattern: repo-*
-          merge-multiple: true
+          merge-multiple: false
 
       - name: Prepare gh-pages branch
         run: |
@@ -324,13 +358,26 @@ jobs:
         run: |
           set -euo pipefail
 
-          # Replace only the newly built target directories while preserving historical versions
-          while IFS= read -r -d '' target_dir; do
-            rel="${target_dir#artifacts/}"
-            rm -rf "gh-pages/${rel}"
-            mkdir -p "gh-pages/$(dirname "$rel")"
-            cp -a "$target_dir" "gh-pages/${rel}"
-          done < <(find artifacts -mindepth 5 -maxdepth 5 -type d -print0)
+          # Replace only the newly built target & arch package directories while preserving historical versions
+          for art in artifacts/repo-*; do
+            [ -d "$art" ] || continue
+
+            # Target kmod repos: <distro>/<version>/targets/<target>/<subtarget>/packages
+            while IFS= read -r -d '' subtarget_dir; do
+              rel="${subtarget_dir#${art}/}"
+              rm -rf "gh-pages/${rel}"
+              mkdir -p "gh-pages/$(dirname "$rel")"
+              cp -a "$subtarget_dir" "gh-pages/${rel}"
+            done < <(find "$art" -mindepth 5 -maxdepth 5 -type d -path '*/targets/*/*' -print0)
+
+            # Architecture userspace repos: <distro>/<version>/packages/<arch>/tcp_brutal
+            while IFS= read -r -d '' pkg_dir; do
+              rel="${pkg_dir#${art}/}"
+              rm -rf "gh-pages/${rel}"
+              mkdir -p "gh-pages/$(dirname "$rel")"
+              cp -a "$pkg_dir" "gh-pages/${rel}"
+            done < <(find "$art" -mindepth 5 -maxdepth 5 -type d -path '*/packages/*/tcp_brutal' -print0)
+          done
 
           # Publish public key derived from the signing private key (never write private key to gh-pages)
           printf '%s\n' "$APK_SIGNING_PRIVATE_KEY" \

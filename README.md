@@ -11,16 +11,27 @@ OpenWrt / ImmortalWrt feed 与预编译 APK 软件源，为 [HyNetworks/tcp-brut
 
 ## 预编译支持列表
 
-GitHub Actions 会自动跟踪 OpenWrt 与 ImmortalWrt 最新正式版 SDK 构建并签名发布至 `gh-pages`（同时保留历史版本目录，避免未升级固件的用户断源）：
+GitHub Actions 会自动跟踪 OpenWrt 与 ImmortalWrt 最新正式版 SDK 构建并签名发布至 `gh-pages`（目录结构与官方保持一致，内核模块与用户态包分离，同时保留历史版本目录避免未升级固件的用户断源）：
 
-| 发行版 | 目标平台 (`target/subtarget`) | CPU 架构 | 软件源页面 |
+### 内核模块源（`kmod-tcp-brutal`）
+
+| 发行版 | 目标平台 (`target/subtarget`) | CPU 架构 | 软件源 (`packages.adb`) |
 | :--- | :--- | :--- | :--- |
-| **OpenWrt**（最新正式版） | `x86/64` | `x86_64` | `https://ibrother.github.io/openwrt-tcp-brutal/openwrt/<版本>/targets/x86/64/packages.adb` |
-| **OpenWrt**（最新正式版） | `qualcommax/ipq60xx` | `aarch64_cortex-a53` | `https://ibrother.github.io/openwrt-tcp-brutal/openwrt/<版本>/targets/qualcommax/ipq60xx/packages.adb` |
-| **OpenWrt**（最新正式版） | `mediatek/filogic` | `aarch64_cortex-a53` | `https://ibrother.github.io/openwrt-tcp-brutal/openwrt/<版本>/targets/mediatek/filogic/packages.adb` |
-| **ImmortalWrt**（最新正式版） | `x86/64` | `x86_64` | `https://ibrother.github.io/openwrt-tcp-brutal/immortalwrt/<版本>/targets/x86/64/packages.adb` |
-| **ImmortalWrt**（最新正式版） | `qualcommax/ipq60xx` | `aarch64_cortex-a53` | `https://ibrother.github.io/openwrt-tcp-brutal/immortalwrt/<版本>/targets/qualcommax/ipq60xx/packages.adb` |
-| **ImmortalWrt**（最新正式版） | `mediatek/filogic` | `aarch64_cortex-a53` | `https://ibrother.github.io/openwrt-tcp-brutal/immortalwrt/<版本>/targets/mediatek/filogic/packages.adb` |
+| **OpenWrt**（最新正式版） | `x86/64` | `x86_64` | `https://ibrother.github.io/openwrt-tcp-brutal/openwrt/<版本>/targets/x86/64/packages/packages.adb` |
+| **OpenWrt**（最新正式版） | `qualcommax/ipq60xx` | `aarch64_cortex-a53` | `https://ibrother.github.io/openwrt-tcp-brutal/openwrt/<版本>/targets/qualcommax/ipq60xx/packages/packages.adb` |
+| **OpenWrt**（最新正式版） | `mediatek/filogic` | `aarch64_cortex-a53` | `https://ibrother.github.io/openwrt-tcp-brutal/openwrt/<版本>/targets/mediatek/filogic/packages/packages.adb` |
+| **ImmortalWrt**（最新正式版） | `x86/64` | `x86_64` | `https://ibrother.github.io/openwrt-tcp-brutal/immortalwrt/<版本>/targets/x86/64/packages/packages.adb` |
+| **ImmortalWrt**（最新正式版） | `qualcommax/ipq60xx` | `aarch64_cortex-a53` | `https://ibrother.github.io/openwrt-tcp-brutal/immortalwrt/<版本>/targets/qualcommax/ipq60xx/packages/packages.adb` |
+| **ImmortalWrt**（最新正式版） | `mediatek/filogic` | `aarch64_cortex-a53` | `https://ibrother.github.io/openwrt-tcp-brutal/immortalwrt/<版本>/targets/mediatek/filogic/packages/packages.adb` |
+
+### 用户态工具源（`brutalctl`）
+
+| 发行版 | CPU 架构 | 软件源 (`packages.adb`) |
+| :--- | :--- | :--- |
+| **OpenWrt**（最新正式版） | `x86_64` | `https://ibrother.github.io/openwrt-tcp-brutal/openwrt/<版本>/packages/x86_64/tcp_brutal/packages.adb` |
+| **OpenWrt**（最新正式版） | `aarch64_cortex-a53` | `https://ibrother.github.io/openwrt-tcp-brutal/openwrt/<版本>/packages/aarch64_cortex-a53/tcp_brutal/packages.adb` |
+| **ImmortalWrt**（最新正式版） | `x86_64` | `https://ibrother.github.io/openwrt-tcp-brutal/immortalwrt/<版本>/packages/x86_64/tcp_brutal/packages.adb` |
+| **ImmortalWrt**（最新正式版） | `aarch64_cortex-a53` | `https://ibrother.github.io/openwrt-tcp-brutal/immortalwrt/<版本>/packages/aarch64_cortex-a53/tcp_brutal/packages.adb` |
 
 可在软件源索引页查看当前已发布的所有版本与包列表：[https://ibrother.github.io/openwrt-tcp-brutal/](https://ibrother.github.io/openwrt-tcp-brutal/)
 
@@ -47,25 +58,29 @@ grep -qxF '/etc/apk/keys/openwrt-tcp-brutal.pem' /etc/sysupgrade.conf || \
 
 ### 2. 添加软件源
 
-#### 自动识别当前发行版、版本与平台（推荐）
+#### 自动识别当前发行版、版本、平台与架构（推荐）
 
 ```sh
 . /etc/openwrt_release
 DISTRO="$(echo "$DISTRIB_ID" | tr 'A-Z' 'a-z')"
-echo "https://ibrother.github.io/openwrt-tcp-brutal/${DISTRO}/${DISTRIB_RELEASE}/targets/${DISTRIB_TARGET}/packages.adb" \
-  > /etc/apk/repositories.d/tcp-brutal.list
+cat <<EOF > /etc/apk/repositories.d/tcp-brutal.list
+https://ibrother.github.io/openwrt-tcp-brutal/${DISTRO}/${DISTRIB_RELEASE}/targets/${DISTRIB_TARGET}/packages/packages.adb
+https://ibrother.github.io/openwrt-tcp-brutal/${DISTRO}/${DISTRIB_RELEASE}/packages/${DISTRIB_ARCH}/tcp_brutal/packages.adb
+EOF
 ```
 
 #### 或手动指定软件源
 
-例如 OpenWrt `25.12.6` 的 `mediatek/filogic` 设备：
+例如 OpenWrt `25.12.6` 的 `mediatek/filogic`（`aarch64_cortex-a53`）设备：
 
 ```sh
-echo "https://ibrother.github.io/openwrt-tcp-brutal/openwrt/25.12.6/targets/mediatek/filogic/packages.adb" \
-  > /etc/apk/repositories.d/tcp-brutal.list
+cat <<'EOF' > /etc/apk/repositories.d/tcp-brutal.list
+https://ibrother.github.io/openwrt-tcp-brutal/openwrt/25.12.6/targets/mediatek/filogic/packages/packages.adb
+https://ibrother.github.io/openwrt-tcp-brutal/openwrt/25.12.6/packages/aarch64_cortex-a53/tcp_brutal/packages.adb
+EOF
 ```
 
-其他平台按 `https://ibrother.github.io/openwrt-tcp-brutal/<openwrt|immortalwrt>/<版本号>/targets/<target>/<subtarget>/packages.adb` 替换即可。
+其他平台按上表替换对应的 `targets/.../packages/packages.adb` 与 `packages/<arch>/tcp_brutal/packages.adb` 即可。
 
 ### 3. 更新索引并安装
 
@@ -133,10 +148,10 @@ make menuconfig
 
 ### 3. 编译
 
-仅编译本包（推荐先编译工具链或使用 SDK）：
+仅编译本 feed 中的软件包（推荐先编译工具链或使用 SDK）：
 
 ```sh
-make package/tcp-brutal/compile -j$(nproc) V=s
+make package/tcp-brutal/compile package/brutalctl/compile -j$(nproc) V=s
 ```
 
 或编译完整固件：

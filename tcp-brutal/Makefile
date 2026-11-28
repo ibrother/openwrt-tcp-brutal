@@ -17,7 +17,6 @@ PKG_MAINTAINER:=ibrother
 
 PKG_BUILD_DIR:=$(KERNEL_BUILD_DIR)/$(PKG_NAME)-$(PKG_VERSION)
 PKG_BUILD_PARALLEL:=1
-PKG_FLAGS:=nonshared
 
 include $(INCLUDE_DIR)/package.mk
 
@@ -36,20 +35,6 @@ define KernelPackage/tcp-brutal/description
   prefix rules via /proc/net/tcp_brutal/rules.
 endef
 
-define Package/brutalctl
-  SECTION:=net
-  CATEGORY:=Network
-  TITLE:=CLI utility to manage TCP Brutal destination rules
-  URL:=https://github.com/HyNetworks/tcp-brutal
-  DEPENDS:=+kmod-tcp-brutal +ip
-endef
-
-define Package/brutalctl/description
-  brutalctl is the userspace command-line utility for managing TCP Brutal
-  destination rules (/proc/net/tcp_brutal/rules) and installing the matching
-  congctl routes.
-endef
-
 define Build/Configure
 endef
 
@@ -58,16 +43,6 @@ define Build/Compile
 		KERNEL_DIR="$(LINUX_DIR)" \
 		M="$(PKG_BUILD_DIR)" \
 		modules
-	$(TARGET_CC) $(TARGET_CFLAGS) $(TARGET_CPPFLAGS) $(TARGET_LDFLAGS) \
-		-Wall -Wextra -std=c99 -pedantic \
-		-o $(PKG_BUILD_DIR)/tools/brutalctl \
-		$(PKG_BUILD_DIR)/tools/brutalctl.c
-endef
-
-define Package/brutalctl/install
-	$(INSTALL_DIR) $(1)/usr/bin
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/tools/brutalctl $(1)/usr/bin/brutalctl
 endef
 
 $(eval $(call KernelPackage,tcp-brutal))
-$(eval $(call BuildPackage,brutalctl))
