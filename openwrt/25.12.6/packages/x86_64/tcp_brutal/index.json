@@ -3,7 +3,7 @@
   "architecture": "x86_64",
   "packages": {
     "brutalctl": "2.0.1-r1",
-    "luci-app-tcp-brutal": "1.0.0-r3",
-    "luci-i18n-tcp-brutal-zh-cn": "26.332.40010~e2780a7"
+    "luci-app-tcp-brutal": "1.0.0-r4",
+    "luci-i18n-tcp-brutal-zh-cn": "26.332.46757~9bed763"
   }
 }
