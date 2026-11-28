@@ -1,0 +1,357 @@
+name: Build and Publish OpenWrt / ImmortalWrt Packages
+
+on:
+  push:
+    tags:
+      - "*"
+  workflow_dispatch:
+    inputs:
+      openwrt_version:
+        description: "OpenWrt release version (e.g. 25.12.6, or 'latest')"
+        required: false
+        default: "latest"
+        type: string
+      immortalwrt_version:
+        description: "ImmortalWrt release version (e.g. 25.12.2, or 'latest')"
+        required: false
+        default: "latest"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-and-publish-packages
+  cancel-in-progress: false
+
+jobs:
+  resolve:
+    name: Resolve Latest Stable Releases
+    runs-on: ubuntu-24.04
+    outputs:
+      openwrt_version: ${{ steps.versions.outputs.openwrt_version }}
+      immortalwrt_version: ${{ steps.versions.outputs.immortalwrt_version }}
+    steps:
+      - name: Verify signing private key secret is configured
+        env:
+          APK_SIGNING_PRIVATE_KEY: ${{ secrets.APK_SIGNING_PRIVATE_KEY }}
+        run: |
+          if [ -z "$APK_SIGNING_PRIVATE_KEY" ]; then
+            echo "::error::Secret APK_SIGNING_PRIVATE_KEY is not configured. Please generate an ECDSA P-256 key pair (openssl ecparam -name prime256v1 -genkey -noout -out private-key.pem) and add the private key to GitHub Actions Secrets as APK_SIGNING_PRIVATE_KEY."
+            exit 1
+          fi
+          printf '%s\n' "$APK_SIGNING_PRIVATE_KEY" | openssl ec -noout -check >/dev/null
+
+      - name: Resolve OpenWrt and ImmortalWrt versions
+        id: versions
+        env:
+          INPUT_OPENWRT_VERSION: ${{ inputs.openwrt_version || 'latest' }}
+          INPUT_IMMORTALWRT_VERSION: ${{ inputs.immortalwrt_version || 'latest' }}
+        run: |
+          set -euo pipefail
+
+          resolve_latest() {
+            local url="$1"
+            curl -fsSL "$url" \
+              | grep -oE 'href="[0-9]+\.[0-9]+\.[0-9]+/"' \
+              | sed -E 's/^href="([^"]+)\/"$/\1/' \
+              | sort -V \
+              | tail -n 1
+          }
+
+          if [ "$INPUT_OPENWRT_VERSION" = "latest" ]; then
+            OPENWRT_VER="$(resolve_latest 'https://downloads.openwrt.org/releases/')"
+          else
+            OPENWRT_VER="$INPUT_OPENWRT_VERSION"
+          fi
+
+          if [ "$INPUT_IMMORTALWRT_VERSION" = "latest" ]; then
+            IMMORTALWRT_VER="$(resolve_latest 'https://downloads.immortalwrt.org/releases/')"
+          else
+            IMMORTALWRT_VER="$INPUT_IMMORTALWRT_VERSION"
+          fi
+
+          if [ -z "$OPENWRT_VER" ] || [ -z "$IMMORTALWRT_VER" ]; then
+            echo "::error::Failed to resolve release versions (OpenWrt='$OPENWRT_VER', ImmortalWrt='$IMMORTALWRT_VER')"
+            exit 1
+          fi
+
+          echo "Resolved OpenWrt version: $OPENWRT_VER"
+          echo "Resolved ImmortalWrt version: $IMMORTALWRT_VER"
+          echo "openwrt_version=$OPENWRT_VER" >> "$GITHUB_OUTPUT"
+          echo "immortalwrt_version=$IMMORTALWRT_VER" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build (${{ matrix.distro }} ${{ matrix.target }}/${{ matrix.subtarget }})
+    needs: resolve
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distro: openwrt
+            base_url: https://downloads.openwrt.org
+            target: x86
+            subtarget: "64"
+          - distro: openwrt
+            base_url: https://downloads.openwrt.org
+            target: qualcommax
+            subtarget: ipq60xx
+          - distro: openwrt
+            base_url: https://downloads.openwrt.org
+            target: mediatek
+            subtarget: filogic
+          - distro: immortalwrt
+            base_url: https://downloads.immortalwrt.org
+            target: x86
+            subtarget: "64"
+          - distro: immortalwrt
+            base_url: https://downloads.immortalwrt.org
+            target: qualcommax
+            subtarget: ipq60xx
+          - distro: immortalwrt
+            base_url: https://downloads.immortalwrt.org
+            target: mediatek
+            subtarget: filogic
+    env:
+      DISTRO: ${{ matrix.distro }}
+      BASE_URL: ${{ matrix.base_url }}
+      TARGET: ${{ matrix.target }}
+      SUBTARGET: ${{ matrix.subtarget }}
+      RELEASE_VERSION: ${{ matrix.distro == 'openwrt' && needs.resolve.outputs.openwrt_version || needs.resolve.outputs.immortalwrt_version }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            bc \
+            build-essential \
+            curl \
+            file \
+            flex \
+            bison \
+            gawk \
+            gettext \
+            git \
+            libelf-dev \
+            libncurses-dev \
+            libssl-dev \
+            python3 \
+            python3-setuptools \
+            rsync \
+            swig \
+            unzip \
+            wget \
+            zlib1g-dev \
+            zstd
+
+      - name: Download and extract SDK
+        id: sdk
+        run: |
+          set -euo pipefail
+          TARGET_URL="${BASE_URL}/releases/${RELEASE_VERSION}/targets/${TARGET}/${SUBTARGET}"
+          echo "Inspecting SDK directory: ${TARGET_URL}/"
+
+          SDK_FILE="$(curl -fsSL "${TARGET_URL}/" \
+            | grep -oE "${DISTRO}-sdk-${RELEASE_VERSION}-${TARGET}-${SUBTARGET}_[^\"]+\\.tar\\.(zst|xz)" \
+            | head -n 1)"
+
+          if [ -z "$SDK_FILE" ]; then
+            echo "::error::Could not find SDK archive at ${TARGET_URL}/"
+            exit 1
+          fi
+
+          echo "Downloading ${SDK_FILE}..."
+          mkdir -p /tmp/sdk-work
+          curl -fSL "${TARGET_URL}/${SDK_FILE}" -o "/tmp/sdk-work/${SDK_FILE}"
+
+          if curl -fsSL "${TARGET_URL}/sha256sums" -o /tmp/sdk-work/sha256sums; then
+            (cd /tmp/sdk-work && grep " [* ]${SDK_FILE}$" sha256sums | sha256sum -c -)
+          fi
+
+          mkdir -p /tmp/sdk
+          case "$SDK_FILE" in
+            *.tar.zst) tar --zstd -xf "/tmp/sdk-work/${SDK_FILE}" -C /tmp/sdk --strip-components=1 ;;
+            *.tar.xz)  tar -xJf "/tmp/sdk-work/${SDK_FILE}" -C /tmp/sdk --strip-components=1 ;;
+            *)         echo "::error::Unsupported archive format: $SDK_FILE"; exit 1 ;;
+          esac
+          rm -rf /tmp/sdk-work
+
+          echo "sdk_dir=/tmp/sdk" >> "$GITHUB_OUTPUT"
+
+      - name: Configure APK signing keys
+        env:
+          APK_SIGNING_PRIVATE_KEY: ${{ secrets.APK_SIGNING_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          SDK_DIR="${{ steps.sdk.outputs.sdk_dir }}"
+          printf '%s\n' "$APK_SIGNING_PRIVATE_KEY" > "${SDK_DIR}/private-key.pem"
+          chmod 600 "${SDK_DIR}/private-key.pem"
+          openssl ec -in "${SDK_DIR}/private-key.pem" -pubout -out "${SDK_DIR}/public-key.pem"
+          chmod 644 "${SDK_DIR}/public-key.pem"
+
+      - name: Configure feed and compile tcp-brutal & brutalctl
+        run: |
+          set -euo pipefail
+          SDK_DIR="${{ steps.sdk.outputs.sdk_dir }}"
+          cd "$SDK_DIR"
+
+          cp feeds.conf.default feeds.conf
+          echo "src-link tcp_brutal ${GITHUB_WORKSPACE}" >> feeds.conf
+
+          ./scripts/feeds update tcp_brutal
+          ./scripts/feeds install -a -p tcp_brutal
+
+          cat <<'EOF' > .config
+          CONFIG_ALL=n
+          CONFIG_ALL_KMODS=n
+          CONFIG_ALL_NONSHARED=n
+          CONFIG_SIGNED_PACKAGES=y
+          CONFIG_PACKAGE_kmod-tcp-brutal=m
+          CONFIG_PACKAGE_brutalctl=m
+          EOF
+          make defconfig
+
+          make package/tcp-brutal/download V=s
+          make package/tcp-brutal/compile -j"$(nproc)" V=s
+
+      - name: Assemble, sign, and verify APK repository
+        run: |
+          set -euo pipefail
+          SDK_DIR="${{ steps.sdk.outputs.sdk_dir }}"
+          OUT_DIR="${GITHUB_WORKSPACE}/artifact/${DISTRO}/${RELEASE_VERSION}/targets/${TARGET}/${SUBTARGET}"
+          mkdir -p "$OUT_DIR"
+
+          mapfile -t APKS < <(find "${SDK_DIR}/bin" -type f \( -name 'kmod-tcp-brutal*.apk' -o -name 'brutalctl*.apk' \) | sort)
+          if [ "${#APKS[@]}" -lt 2 ]; then
+            echo "::error::Expected at least 2 built .apk packages (kmod-tcp-brutal and brutalctl), found ${#APKS[@]}"
+            find "${SDK_DIR}/bin" -type f -name '*.apk' || true
+            exit 1
+          fi
+
+          for apk_file in "${APKS[@]}"; do
+            echo "Collected: $(basename "$apk_file")"
+            cp -v "$apk_file" "$OUT_DIR/"
+          done
+
+          APK_BIN="${SDK_DIR}/staging_dir/host/bin/apk"
+          ARCH_PACKAGES="$(grep -E '^CONFIG_TARGET_ARCH_PACKAGES=' "${SDK_DIR}/.config" | cut -d'"' -f2)"
+
+          (
+            cd "$OUT_DIR"
+            "$APK_BIN" mkndx \
+              --root "$SDK_DIR" \
+              --keys-dir "$SDK_DIR" \
+              --allow-untrusted \
+              --sign "${SDK_DIR}/private-key.pem" \
+              --output packages.adb \
+              *.apk
+
+            if [ -x "${SDK_DIR}/scripts/make-index-json.py" ] && [ -n "$ARCH_PACKAGES" ]; then
+              "$APK_BIN" adbdump --format json packages.adb \
+                | "${SDK_DIR}/scripts/make-index-json.py" -f apk -a "$ARCH_PACKAGES" - > index.json
+            fi
+
+            # Verify signature using ONLY the derived public key
+            VERIFY_KEYS="$(mktemp -d)"
+            cp "${SDK_DIR}/public-key.pem" "${VERIFY_KEYS}/openwrt-tcp-brutal.pem"
+            "$APK_BIN" --keys-dir "$VERIFY_KEYS" verify packages.adb
+            rm -rf "$VERIFY_KEYS"
+
+            # Verify expected packages & dependencies are recorded in packages.adb
+            DUMP="$("$APK_BIN" adbdump packages.adb)"
+            echo "$DUMP"
+            echo "$DUMP" | grep -q 'name: kmod-tcp-brutal'
+            echo "$DUMP" | grep -q 'name: brutalctl'
+            echo "$DUMP" | grep -q 'kmod-tcp-brutal'
+            echo "$DUMP" | grep -qE '(^|[[:space:]])-[[:space:]]*ip($|[[:space:]])|depends:.*\bip\b'
+          )
+
+      - name: Upload built repository artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: repo-${{ matrix.distro }}-${{ matrix.target }}-${{ matrix.subtarget }}
+          path: artifact/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish to GitHub Pages (gh-pages)
+    needs: [resolve, build]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository scripts
+        uses: actions/checkout@v4
+        with:
+          path: repo
+
+      - name: Download all build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          pattern: repo-*
+          merge-multiple: true
+
+      - name: Prepare gh-pages branch
+        run: |
+          set -euo pipefail
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          REMOTE_URL="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads "$REMOTE_URL" gh-pages >/dev/null 2>&1; then
+            git clone --branch gh-pages --depth 1 "$REMOTE_URL" gh-pages
+          else
+            mkdir -p gh-pages
+            (
+              cd gh-pages
+              git init
+              git checkout --orphan gh-pages
+              git remote add origin "$REMOTE_URL"
+            )
+          fi
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Merge artifacts, derive public key, and generate Pages index
+        env:
+          APK_SIGNING_PRIVATE_KEY: ${{ secrets.APK_SIGNING_PRIVATE_KEY }}
+          OPENWRT_VERSION: ${{ needs.resolve.outputs.openwrt_version }}
+          IMMORTALWRT_VERSION: ${{ needs.resolve.outputs.immortalwrt_version }}
+        run: |
+          set -euo pipefail
+
+          # Replace only the newly built target directories while preserving historical versions
+          while IFS= read -r -d '' target_dir; do
+            rel="${target_dir#artifacts/}"
+            rm -rf "gh-pages/${rel}"
+            mkdir -p "gh-pages/$(dirname "$rel")"
+            cp -a "$target_dir" "gh-pages/${rel}"
+          done < <(find artifacts -mindepth 5 -maxdepth 5 -type d -print0)
+
+          # Publish public key derived from the signing private key (never write private key to gh-pages)
+          printf '%s\n' "$APK_SIGNING_PRIVATE_KEY" \
+            | openssl ec -pubout -out gh-pages/public-key.pem
+
+          touch gh-pages/.nojekyll
+
+          python3 repo/scripts/generate-pages-index.py \
+            --root gh-pages \
+            --repo "${GITHUB_REPOSITORY}" \
+            --openwrt-latest "${OPENWRT_VERSION}" \
+            --immortalwrt-latest "${IMMORTALWRT_VERSION}"
+
+      - name: Commit and push to gh-pages
+        run: |
+          set -euo pipefail
+          cd gh-pages
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to publish."
+            exit 0
+          fi
+          git commit -m "chore: publish packages (OpenWrt ${{ needs.resolve.outputs.openwrt_version }}, ImmortalWrt ${{ needs.resolve.outputs.immortalwrt_version }})"
+          git push origin gh-pages

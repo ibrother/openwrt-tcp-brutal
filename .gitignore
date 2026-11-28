@@ -53,3 +53,16 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+# signing keys (never commit private keys)
+private-key.pem
+key-build
+key-build.pub
+key-build.ucert*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
