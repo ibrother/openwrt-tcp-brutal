@@ -2,6 +2,8 @@
   "version": 2,
   "architecture": "aarch64_cortex-a53",
   "packages": {
-    "brutalctl": "2.0.1-r1"
+    "brutalctl": "2.0.1-r1",
+    "luci-app-tcp-brutal": "1.0.0-r1",
+    "luci-i18n-tcp-brutal-zh-cn": "26.332.37872~428f551"
   }
 }
