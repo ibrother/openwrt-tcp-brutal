@@ -469,7 +469,6 @@ return view.extend({
 
 		o = s.option(form.Value, 'dst', _('Destination Prefix'),
 			_('IPv4 or IPv6 address/CIDR (e.g. 203.0.113.5/32, 198.51.100.0/24, 2001:db8::/32). Host addresses without a mask default to /32 or /128.'));
-		o.datatype = 'or(ipaddr,cidr)';
 		o.rmempty = false;
 		o.placeholder = '203.0.113.5/32';
 		o.validate = function(section_id, value) {
